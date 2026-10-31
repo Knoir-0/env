@@ -66,6 +66,8 @@ cask "firefox"
 # --- 3D Printing & CAD Design ---
 # Parametric 3D CAD modeler
 cask "freecad"
+# Autodesk Fusion360
+cask "autodesk-fusion"
 # Open-source slicer for 3D printers
 cask "orcaslicer"
 # Free and open-source 3D creation and mesh modeling suite
