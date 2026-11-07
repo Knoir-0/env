@@ -13,7 +13,7 @@
 # ------------------------------------------------------------------------------
 # Language Runtimes & Build Tools
 # ------------------------------------------------------------------------------
-# Runtime version manager for Node.js, Java, and Python (see shared/mise.toml)
+# Runtime and tool version manager for Node.js, Java, Python, and Android CLI (see shared/mise.toml)
 brew "mise"
 # Cross-platform build system generator (for C/C++ projects like biotech)
 brew "cmake"
@@ -35,3 +35,7 @@ brew "k9s"
 # ------------------------------------------------------------------------------
 # Fast line-oriented recursive search tool (grep alternative)
 brew "ripgrep"
+# Simple, fast and user-friendly alternative to find
+brew "fd"
+# cat clone with syntax highlighting and Git integration
+brew "bat"

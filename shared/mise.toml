@@ -25,3 +25,5 @@ node = "latest"
 java = "latest"
 # Python 3 (precompiled builds; includes pip)
 python = "latest"
+# Official Android CLI (creates projects, builds/runs apps, manages SDKs & emulators)
+android-cli = "latest"

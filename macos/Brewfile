@@ -14,7 +14,7 @@
 
 # ------------------------------------------------------------------------------
 # CLI Formulae & Development Tools (macOS-only; Linux uses distro packages)
-# Node.js, Java, and Python are managed by mise (see ../shared/mise.toml)
+# Node.js, Java, Python, and Android CLI are managed by mise (see ../shared/mise.toml)
 # ------------------------------------------------------------------------------
 # Distributed version control system
 brew "git"
@@ -58,6 +58,8 @@ cask "github"
 cask "ollama-app"
 # Google Antigravity agent orchestration platform
 cask "antigravity"
+# Minimal GUI for AI code agents
+cask "t3-code"
 
 # --- Web Browsers ---
 # Mozilla Firefox web browser
@@ -66,6 +68,8 @@ cask "firefox"
 # --- 3D Printing & CAD Design ---
 # Parametric 3D CAD modeler
 cask "freecad"
+# Open-source parametric 3D CAD modeler
+cask "solidcraft"
 # Autodesk Fusion360
 cask "autodesk-fusion"
 # Open-source slicer for 3D printers

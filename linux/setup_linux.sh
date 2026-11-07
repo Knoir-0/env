@@ -6,11 +6,11 @@
 #   Automates the setup of a Linux development workstation by:
 #     1. Installing bootstrap packages (git, git-lfs, curl, flatpak, FUSE)
 #     2. Adding Flathub and installing GUI apps as user Flatpaks
-#     3. Installing Cursor and Antigravity as official AppImages
+#     3. Installing Cursor, Antigravity, T3 Code, and SolidCraft as official AppImages
 #     4. Installing Homebrew on Linux and the cross-platform CLI tools
 #        defined in shared/Brewfile (same list the macOS script uses)
 #     5. Installing Docker Engine (official installer), Ollama, and Zed
-#     6. Configuring mise (Node.js, Java, Python from shared/mise.toml)
+#     6. Configuring mise (Node.js, Java, Python, Android CLI from shared/mise.toml)
 #        and ~/.local/bin on PATH
 #
 # Usage:
@@ -51,12 +51,14 @@ case "$HOST_ARCH" in
         CURSOR_PLATFORM="linux-x64"
         ANTIGRAVITY_UPDATE_ARCH="x64"
         ANTIGRAVITY_STORAGE_ARCH="x64"
+        T3CODE_ARCH="x86_64"
         ;;
     aarch64|arm64)
         HOST_ARCH="aarch64"
         CURSOR_PLATFORM="linux-arm64"
         ANTIGRAVITY_UPDATE_ARCH="arm64"
         ANTIGRAVITY_STORAGE_ARCH="arm"
+        T3CODE_ARCH="arm64"
         ;;
     *)
         echo "Unsupported architecture: $HOST_ARCH (need x86_64 or aarch64)"
@@ -275,6 +277,8 @@ appimage_path() {
     case "$id" in
         cursor) echo "${APPLICATIONS_DIR}/Cursor.AppImage" ;;
         antigravity) echo "${APPLICATIONS_DIR}/Antigravity.AppImage" ;;
+        t3-code) echo "${APPLICATIONS_DIR}/T3-Code.AppImage" ;;
+        solidcraft) echo "${APPLICATIONS_DIR}/SolidCraft.AppImage" ;;
         *) echo "${APPLICATIONS_DIR}/${id}.AppImage" ;;
     esac
 }
@@ -326,6 +330,21 @@ resolve_antigravity_url() {
     printf '%s' "$appimage"
 }
 
+resolve_t3_code_url() {
+    local effective tag ver
+    effective="$(curl -fsIL -o /dev/null -w '%{url_effective}' "https://github.com/pingdotgg/t3code/releases/latest")"
+    tag="${effective##*/}"
+    ver="${tag#v}"
+    if [[ -z "$ver" || "$tag" == "latest" ]]; then
+        return 1
+    fi
+    printf 'https://github.com/pingdotgg/t3code/releases/download/%s/T3-Code-%s-%s.AppImage' "$tag" "$ver" "$T3CODE_ARCH"
+}
+
+resolve_solidcraft_url() {
+    printf 'https://github.com/tangency-labs/solidcraft/releases/latest/download/solidcraft-linux-%s.AppImage' "$HOST_ARCH"
+}
+
 install_appimages() {
     log_step "Installing official AppImages..."
     local entry dest url tmp
@@ -349,6 +368,8 @@ install_appimages() {
         case "$ENTRY_ID" in
             cursor) url="$(resolve_cursor_url)" ;;
             antigravity) url="$(resolve_antigravity_url)" ;;
+            t3-code) url="$(resolve_t3_code_url)" ;;
+            solidcraft) url="$(resolve_solidcraft_url)" ;;
             *)
                 log_error "Unknown AppImage id: $ENTRY_ID"
                 exit 1
@@ -542,7 +563,7 @@ install_zed() {
 }
 
 # ------------------------------------------------------------------------------
-# mise (Node.js, Java, Python versions from shared/mise.toml)
+# mise (Node.js, Java, Python, Android CLI versions from shared/mise.toml)
 # ------------------------------------------------------------------------------
 configure_mise() {
     setup_mise
@@ -579,7 +600,7 @@ show_post_install_notes() {
     - Verify with: docker version && docker compose version
 
   AppImages:
-    - Cursor and Antigravity live in ${APPLICATIONS_DIR}
+    - Cursor, Antigravity, T3 Code, and SolidCraft live in ${APPLICATIONS_DIR}
     - Desktop entries are in ${DESKTOP_DIR}
     - FUSE (libfuse2 / fuse2) is required to run AppImages
 
@@ -594,7 +615,7 @@ show_post_install_notes() {
 
   CLI Tools:
     - Runtimes (mise): run 'mise ls' to see active versions
-      * Node.js: node -v   Java: java --version   Python: python --version
+      * Node.js: node -v   Java: java --version   Python: python --version   Android CLI: android --version
       * The distro python3 stays in place for the OS
       * Defaults live in shared/mise.toml; pin per project with: mise use node@22
       * Update "latest" runtimes with: mise upgrade
@@ -606,7 +627,7 @@ show_post_install_notes() {
   Ollama:
     - Run: ollama run llama3
 
-  Skipped (macOS-only): Maccy, Scroll Reverser, Caffeine
+  Skipped (macOS-only): Autodesk Fusion, Maccy, Scroll Reverser, Caffeine
 EOF
 }
 
