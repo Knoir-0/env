@@ -627,6 +627,11 @@ show_post_install_notes() {
   Ollama:
     - Run: ollama run llama3
 
+  Emulators:
+    - PCSX2: Requires PS2 BIOS dumped from your console (~/.var/app/net.pcsx2.PCSX2/config/PCSX2/bios)
+    - Vita3K: Requires PS Vita firmware and font packages (follow initial launch setup prompt)
+    - melonDS: Supports DS and DSi BIOS/firmware files for enhanced compatibility
+
   Skipped (macOS-only): Autodesk Fusion, Maccy, Scroll Reverser, Caffeine
 EOF
 }

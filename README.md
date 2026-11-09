@@ -115,6 +115,11 @@ chmod +x linux/setup_linux.sh
 | **OrcaSlicer** | `orcaslicer` (Cask) | `com.orcaslicer.OrcaSlicer` (Flathub) | 3D & CAD |
 | **Blender** | `blender` (Cask) | `org.blender.Blender` (Flathub) | 3D & CAD |
 | **LibreOffice** | `libreoffice` (Cask) | `org.libreoffice.LibreOffice` (Flathub) | Office Suite |
+| **mGBA** | `mgba-app` (Cask) | `io.mgba.mGBA` (Flathub) | Gaming & Emulation |
+| **melonDS** | Official Release (`melonDS.app`) | `net.kuribo64.melonDS` (Flathub) | Gaming & Emulation |
+| **PCSX2** | `pcsx2` (Cask) | `net.pcsx2.PCSX2` (Flathub) | Gaming & Emulation |
+| **PPSSPP** | `ppsspp-emulator` (Cask) | `org.ppsspp.PPSSPP` (Flathub) | Gaming & Emulation |
+| **Vita3K** | Official Release (`Vita3K.app`) | `org.vita3k.Vita3K` (Flathub) | Gaming & Emulation |
 | **Maccy, Scroll Reverser, Caffeine** | Casks | Skipped (macOS-only) | macOS Utilities |
 
 ---

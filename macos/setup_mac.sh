@@ -200,6 +200,9 @@ audit_brewfile_packages() {
                     freelens) [[ -d "/Applications/Freelens.app" ]] && is_installed=true ;;
                     beekeeper-studio) [[ -d "/Applications/Beekeeper Studio.app" ]] && is_installed=true ;;
                     insomnia) [[ -d "/Applications/Insomnia.app" ]] && is_installed=true ;;
+                    mgba-app) [[ -d "/Applications/mGBA.app" || -d "$HOME/Applications/mGBA.app" ]] && is_installed=true ;;
+                    pcsx2) [[ -d "/Applications/PCSX2.app" || -d "$HOME/Applications/PCSX2.app" ]] && is_installed=true ;;
+                    ppsspp-emulator) [[ -d "/Applications/PPSSPPSDL.app" || -d "$HOME/Applications/PPSSPPSDL.app" ]] && is_installed=true ;;
                     *) [[ -d "/Applications/${cask}.app" || -d "$HOME/Applications/${cask}.app" ]] && is_installed=true ;;
                 esac
             fi
@@ -216,6 +219,95 @@ audit_brewfile_packages() {
             current_comment=""
         fi
     done < "$BREWFILE"
+}
+
+# ------------------------------------------------------------------------------
+# Standalone Emulators (melonDS & Vita3K)
+# ------------------------------------------------------------------------------
+# melonDS is disabled in homebrew/cask due to macOS Gatekeeper checks, and Vita3K
+# has no official Homebrew cask. Both are installed from official release artifacts.
+# ------------------------------------------------------------------------------
+ensure_standalone_emulators() {
+    log_step "Checking Standalone Emulators (melonDS & Vita3K)..."
+
+    local app_dir="/Applications"
+    if [[ ! -w "$app_dir" && ! -d "$app_dir" ]]; then
+        app_dir="${HOME}/Applications"
+        mkdir -p "$app_dir"
+    fi
+
+    # --- melonDS ---
+    local melonds_installed=false
+    if [[ -d "/Applications/melonDS.app" || -d "${HOME}/Applications/melonDS.app" ]]; then
+        melonds_installed=true
+    fi
+
+    if [[ "$melonds_installed" == "true" ]]; then
+        log_success "melonDS - Nintendo DS and DSi emulator (Installed)"
+    elif [[ "$CHECK_ONLY" == "true" ]]; then
+        log_warn "melonDS - Nintendo DS and DSi emulator (Not installed)"
+    elif [[ "$DRY_RUN" == "true" ]]; then
+        log_warn "[Dry Run] Would download and install melonDS to ${app_dir}/melonDS.app"
+    else
+        log_info "Installing melonDS from official GitHub release..."
+        local melonds_url
+        melonds_url="$(curl -fsSL https://api.github.com/repos/melonDS-emu/melonDS/releases/latest 2>/dev/null | grep -o 'https://[^"]*macOS[^"]*\.zip' | head -n 1 || true)"
+        if [[ -z "$melonds_url" ]]; then
+            melonds_url="https://github.com/melonDS-emu/melonDS/releases/download/1.1/melonDS-1.1-macOS-universal.zip"
+        fi
+
+        local tmp_dir
+        tmp_dir="$(mktemp -d /tmp/melonds_install.XXXXXX)"
+        if curl -fsSL -o "${tmp_dir}/melonds.zip" "$melonds_url" && unzip -q "${tmp_dir}/melonds.zip" -d "${tmp_dir}"; then
+            rm -rf "${app_dir}/melonDS.app"
+            cp -R "${tmp_dir}/melonDS.app" "${app_dir}/"
+            xattr -cr "${app_dir}/melonDS.app" 2>/dev/null || true
+            log_success "melonDS installed to ${app_dir}/melonDS.app"
+        else
+            log_warn "Failed to install melonDS from ${melonds_url}. Continuing."
+        fi
+        rm -rf "$tmp_dir"
+    fi
+
+    # --- Vita3K ---
+    local vita3k_installed=false
+    if [[ -d "/Applications/Vita3K.app" || -d "${HOME}/Applications/Vita3K.app" ]]; then
+        vita3k_installed=true
+    fi
+
+    if [[ "$vita3k_installed" == "true" ]]; then
+        log_success "Vita3K - PlayStation Vita emulator (Installed)"
+    elif [[ "$CHECK_ONLY" == "true" ]]; then
+        log_warn "Vita3K - PlayStation Vita emulator (Not installed)"
+    elif [[ "$DRY_RUN" == "true" ]]; then
+        log_warn "[Dry Run] Would download and install Vita3K to ${app_dir}/Vita3K.app"
+    else
+        log_info "Installing Vita3K from official GitHub release..."
+        local vita3k_url="https://github.com/Vita3K/Vita3K/releases/download/continuous/macos-arm64-latest.dmg"
+        if [[ "$(uname -m)" != "arm64" ]]; then
+            vita3k_url="https://github.com/Vita3K/Vita3K/releases/download/continuous/macos-latest.dmg"
+        fi
+
+        local tmp_dmg
+        tmp_dmg="$(mktemp /tmp/vita3k_install.XXXXXX.dmg)"
+        local mount_dir
+        mount_dir="$(mktemp -d /tmp/vita3k_mount.XXXXXX)"
+
+        if curl -fsSL -o "$tmp_dmg" "$vita3k_url"; then
+            if hdiutil attach -nobrowse -readonly -mountpoint "$mount_dir" "$tmp_dmg" &>/dev/null; then
+                rm -rf "${app_dir}/Vita3K.app"
+                cp -R "${mount_dir}/Vita3K.app" "${app_dir}/"
+                hdiutil detach "$mount_dir" -force &>/dev/null || true
+                xattr -cr "${app_dir}/Vita3K.app" 2>/dev/null || true
+                log_success "Vita3K installed to ${app_dir}/Vita3K.app"
+            else
+                log_warn "Failed to mount Vita3K disk image. Continuing."
+            fi
+        else
+            log_warn "Failed to download Vita3K from ${vita3k_url}. Continuing."
+        fi
+        rm -rf "$mount_dir" "$tmp_dmg"
+    fi
 }
 
 # ------------------------------------------------------------------------------
@@ -254,6 +346,10 @@ show_post_install_notes() {
     * Launch 'k9s' for real-time cluster dashboard
   - Ollama: Run 'ollama run llama3' to pull and test your first model.
   - Code Search: Run 'rg <pattern>' for blazing-fast recursive code search.
+  - Emulators:
+    * PCSX2: Requires PS2 BIOS dumped from your console (place in ~/Library/Application Support/PCSX2/bios).
+    * Vita3K: Requires PS Vita firmware and font packages (follow initial launch setup prompt).
+    * melonDS: Supports DS and DSi BIOS/firmware files for enhanced compatibility.
 EOF
 }
 
@@ -269,16 +365,19 @@ main() {
 
     if [[ "$CHECK_ONLY" == "true" ]]; then
         audit_brewfile_packages
+        ensure_standalone_emulators
         configure_mise
         echo ""
         log_info "Audit check complete."
     elif [[ "$DRY_RUN" == "true" ]]; then
         audit_brewfile_packages
+        ensure_standalone_emulators
         configure_mise
         echo ""
         log_info "Dry-run simulation complete."
     else
         run_brew_bundle "$SHARED_BREWFILE" "$BREWFILE"
+        ensure_standalone_emulators
         configure_mise
         show_post_install_notes
         echo ""

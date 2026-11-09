@@ -81,6 +81,16 @@ cask "blender"
 # Free and open-source office productivity suite
 cask "libreoffice"
 
+# --- Gaming & Emulation ---
+# Game Boy Advance emulator
+cask "mgba-app"
+# PlayStation 2 emulator
+cask "pcsx2"
+# PlayStation Portable emulator
+cask "ppsspp-emulator"
+# Note: melonDS (cask disabled upstream) and Vita3K (no cask available)
+# are installed directly from official releases by macos/setup_mac.sh.
+
 # --- Productivity & System Utilities ---
 # Lightweight keyboard-driven clipboard manager
 cask "maccy"
