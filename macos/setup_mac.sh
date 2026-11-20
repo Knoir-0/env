@@ -193,6 +193,8 @@ audit_brewfile_packages() {
                     autodesk-fusion) [[ -d "/Applications/Autodesk Fusion.app" || -d "$HOME/Applications/Autodesk Fusion.app" ]] && is_installed=true ;;
                     orcaslicer) [[ -d "/Applications/OrcaSlicer.app" ]] && is_installed=true ;;
                     blender) [[ -d "/Applications/Blender.app" ]] && is_installed=true ;;
+                    gimp) [[ -d "/Applications/GIMP.app" ]] && is_installed=true ;;
+                    inkscape) [[ -d "/Applications/Inkscape.app" ]] && is_installed=true ;;
                     libreoffice) [[ -d "/Applications/LibreOffice.app" ]] && is_installed=true ;;
                     maccy) [[ -d "/Applications/Maccy.app" ]] && is_installed=true ;;
                     scroll-reverser) [[ -d "/Applications/Scroll Reverser.app" ]] && is_installed=true ;;

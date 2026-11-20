@@ -4,6 +4,10 @@
 # macOS-specific formulae and casks. Cross-platform CLI tools shared with
 # Linux live in ../shared/Brewfile and are installed by setup_mac.sh as well.
 #
+# Packaging Preference (macOS):
+#   1. Homebrew (formulae & casks in shared/Brewfile and macos/Brewfile)
+#   2. Official release artifact / installer in setup_mac.sh (only if no active cask exists)
+#
 # Usage:
 #   brew bundle --file=./Brewfile           # Install all formulae and casks
 #   brew bundle check --file=./Brewfile     # Verify if all packages are installed
@@ -76,6 +80,12 @@ cask "autodesk-fusion"
 cask "orcaslicer"
 # Free and open-source 3D creation and mesh modeling suite
 cask "blender"
+
+# --- Graphics & Vector Design ---
+# Free and open-source image editor
+cask "gimp"
+# Professional vector graphics editor
+cask "inkscape"
 
 # --- Office & Productivity ---
 # Free and open-source office productivity suite

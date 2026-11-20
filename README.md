@@ -14,6 +14,23 @@ Automated scripts and declarative manifests to set up a development workstation 
 
 ---
 
+## Packaging & Installation Hierarchy
+
+When adding or maintaining packages across platforms, follow this preference order:
+
+- **macOS (`arm64` & `x86_64`)**:
+  1. **Homebrew** (`brew` formulae in [`shared/Brewfile`](shared/Brewfile) or [`macos/Brewfile`](macos/Brewfile); `cask` entries in [`macos/Brewfile`](macos/Brewfile))
+  2. **Official Release / Installer** (fallback in [`macos/setup_mac.sh`](macos/setup_mac.sh) only when a Homebrew cask is unavailable or disabled upstream, e.g. `melonDS`, `Vita3K`)
+- **Linux (`x86_64` & `aarch64`)**:
+  1. **Flatpak** (Flathub user installation via `FLATPAK_PACKAGES` in [`linux/packages.conf`](linux/packages.conf))
+  2. **AppImage** (official architecture-matched `.AppImage` into `~/Applications` via `APPIMAGE_PACKAGES` in [`linux/packages.conf`](linux/packages.conf))
+  3. **Official Installer** (upstream install script or repository in [`linux/setup_linux.sh`](linux/setup_linux.sh), e.g. Docker Engine, Ollama, Zed)
+- **Cross-Platform CLI & Runtimes**:
+  - **Language runtimes & SDK CLIs**: [`shared/mise.toml`](shared/mise.toml) via `mise`
+  - **Shared CLI tools**: [`shared/Brewfile`](shared/Brewfile) via Homebrew (macOS & Linux)
+
+---
+
 ## macOS Workstation Setup
 
 The macOS environment is automated using [`macos/setup_mac.sh`](macos/setup_mac.sh), which bootstraps Xcode Command Line Tools and Homebrew, executes `brew bundle` against [`shared/Brewfile`](shared/Brewfile) and [`macos/Brewfile`](macos/Brewfile), and configures `mise`.
@@ -114,6 +131,8 @@ chmod +x linux/setup_linux.sh
 | **Autodesk Fusion** | `autodesk-fusion` (Cask) | Skipped (macOS-only) | 3D & CAD |
 | **OrcaSlicer** | `orcaslicer` (Cask) | `com.orcaslicer.OrcaSlicer` (Flathub) | 3D & CAD |
 | **Blender** | `blender` (Cask) | `org.blender.Blender` (Flathub) | 3D & CAD |
+| **GIMP** | `gimp` (Cask) | `org.gimp.GIMP` (Flathub) | Graphics & Vector Design |
+| **Inkscape** | `inkscape` (Cask) | `org.inkscape.Inkscape` (Flathub) | Graphics & Vector Design |
 | **LibreOffice** | `libreoffice` (Cask) | `org.libreoffice.LibreOffice` (Flathub) | Office Suite |
 | **mGBA** | `mgba-app` (Cask) | `io.mgba.mGBA` (Flathub) | Gaming & Emulation |
 | **melonDS** | Official Release (`melonDS.app`) | `net.kuribo64.melonDS` (Flathub) | Gaming & Emulation |
