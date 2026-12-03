@@ -113,7 +113,7 @@ chmod +x linux/setup_linux.sh
 
 | Application | macOS (`macos/Brewfile`) | Linux (`linux/packages.conf`) | Category |
 | :--- | :--- | :--- | :--- |
-| **Docker** | `docker-desktop` (Cask) + `docker` / `docker-compose` | `get.docker.com` (`docker-engine` + Compose plugin) | Containers & DevOps |
+| **Docker** | `docker-desktop` (Cask) + `docker` / `docker-compose` | Official Docker repo / installer (`docker-ce` + Compose plugin) | Containers & DevOps |
 | **Freelens** | `freelens` (Cask) | `app.freelens.Freelens` (Flathub) | Kubernetes IDE |
 | **Beekeeper Studio** | `beekeeper-studio` (Cask) | `io.beekeeperstudio.Studio` (Flathub) | Database Manager |
 | **Insomnia** | `insomnia` (Cask) | `rest.insomnia.Insomnia` (Flathub) | API Client |
@@ -125,7 +125,8 @@ chmod +x linux/setup_linux.sh
 | **Antigravity** | `antigravity` (Cask) | Official AppImage (`~/Applications/Antigravity.AppImage`) | Agent Orchestration |
 | **T3 Code** | `t3-code` (Cask) | Official AppImage (`~/Applications/T3-Code.AppImage`) | Agent Orchestration |
 | **Raspberry Pi Imager** | `raspberry-pi-imager` (Cask) | `org.raspberrypi.rpi-imager` (Flathub) | Embedded & Hardware |
-| **Firefox** | `firefox` (Cask) | `org.mozilla.firefox` (Flathub) | Web Browser |
+| **Waterfox** | `waterfox` (Cask) | `net.waterfox.waterfox` (Flathub) | Web Browser |
+| **Ungoogled Chromium** | `ungoogled-chromium` (Cask) | `io.github.ungoogled_software.ungoogled_chromium` (Flathub) | Web Browser |
 | **FreeCAD** | `freecad` (Cask) | `org.freecad.FreeCAD` (Flathub) | 3D & CAD |
 | **SolidCraft** | `solidcraft` (Cask) | Official AppImage (`~/Applications/SolidCraft.AppImage`) | 3D & CAD |
 | **Autodesk Fusion** | `autodesk-fusion` (Cask) | Skipped (macOS-only) | 3D & CAD |

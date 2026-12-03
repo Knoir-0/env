@@ -483,6 +483,52 @@ install_shared_brewfile() {
 # ------------------------------------------------------------------------------
 # Docker Engine & Ollama
 # ------------------------------------------------------------------------------
+# Resolve the upstream Docker apt repository ("ubuntu|<codename>" or "debian|<codename>")
+# using UBUNTU_CODENAME / DEBIAN_CODENAME first so derivatives like Pop!_OS,
+# Linux Mint, elementary OS, and LMDE aren't misdetected via /etc/debian_version.
+resolve_docker_apt_target() {
+    (
+        # shellcheck disable=SC1091
+        source /etc/os-release
+        local distro codename
+        if [[ -n "${UBUNTU_CODENAME:-}" || "${ID:-}" == "ubuntu" || "${ID_LIKE:-}" == *ubuntu* ]]; then
+            distro="ubuntu"
+            codename="${UBUNTU_CODENAME:-${VERSION_CODENAME:-}}"
+        else
+            distro="debian"
+            codename="${DEBIAN_CODENAME:-${VERSION_CODENAME:-}}"
+        fi
+        [[ -n "$codename" ]] || exit 1
+        printf '%s|%s\n' "$distro" "$codename"
+    )
+}
+
+install_docker_debian() {
+    local target docker_distro docker_codename arch
+    if ! target="$(resolve_docker_apt_target)"; then
+        log_error "Could not determine Ubuntu/Debian release codename from /etc/os-release for Docker."
+        exit 1
+    fi
+    docker_distro="${target%%|*}"
+    docker_codename="${target#*|}"
+    arch="$(dpkg --print-architecture)"
+
+    log_info "Configuring official Docker apt repository (${docker_distro} ${docker_codename}, ${arch})..."
+    sudo install -m 0755 -d /etc/apt/keyrings
+    curl -fsSL "https://download.docker.com/linux/${docker_distro}/gpg" \
+        | sudo tee /etc/apt/keyrings/docker.asc >/dev/null
+    sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+    sudo rm -f /etc/apt/sources.list.d/docker.sources
+    printf 'deb [arch=%s signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/%s %s stable\n' \
+        "$arch" "$docker_distro" "$docker_codename" \
+        | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
+
+    sudo DEBIAN_FRONTEND=noninteractive apt-get update -y
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+        docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+}
+
 install_docker_engine() {
     log_step "Installing Docker Engine..."
     if command_on_path docker; then
@@ -491,10 +537,33 @@ install_docker_engine() {
         if [[ "$CHECK_ONLY" == "true" ]]; then
             log_warn "Docker Engine - Not installed"
         elif [[ "$DRY_RUN" == "true" ]]; then
-            log_warn "[Dry Run] Would run Docker's official install script (get.docker.com)"
+            case "$PKG_FAMILY" in
+                debian)
+                    local target
+                    target="$(resolve_docker_apt_target || echo "debian/ubuntu|unknown")"
+                    log_warn "[Dry Run] Would configure Docker apt repo (${target/|/ }) and install docker-ce"
+                    ;;
+                arch)
+                    log_warn "[Dry Run] Would install: docker docker-buildx docker-compose"
+                    ;;
+                *)
+                    log_warn "[Dry Run] Would run Docker's official install script (get.docker.com)"
+                    ;;
+            esac
         else
-            log_info "Running Docker's official convenience script..."
-            curl -fsSL https://get.docker.com | sudo sh
+            case "$PKG_FAMILY" in
+                debian)
+                    install_docker_debian
+                    ;;
+                arch)
+                    log_info "Installing Docker packages via pacman..."
+                    "${PKG_INSTALL[@]}" docker docker-buildx docker-compose
+                    ;;
+                *)
+                    log_info "Running Docker's official convenience script..."
+                    curl -fsSL https://get.docker.com | sudo sh
+                    ;;
+            esac
             log_success "Docker Engine installed."
         fi
     fi
@@ -515,7 +584,7 @@ install_docker_engine() {
         if docker compose version &>/dev/null; then
             log_success "Docker Compose plugin available."
         else
-            log_warn "docker compose plugin was not detected. Re-run get.docker.com or install docker-compose-plugin."
+            log_warn "docker compose plugin was not detected. Install docker-compose-plugin (or docker-compose on Arch)."
         fi
     elif [[ "$CHECK_ONLY" == "true" ]]; then
         if docker compose version &>/dev/null; then
@@ -546,8 +615,15 @@ install_ollama() {
 
 install_zed() {
     log_step "Installing Zed Editor..."
+    local zed_bin=""
     if command_on_path zed; then
-        log_success "Zed - already installed ($(zed --version 2>/dev/null || true))"
+        zed_bin="$(command -v zed)"
+    elif [[ -x "${LOCAL_BIN}/zed" ]]; then
+        zed_bin="${LOCAL_BIN}/zed"
+    fi
+
+    if [[ -n "$zed_bin" ]]; then
+        log_success "Zed - already installed ($("$zed_bin" --version 2>/dev/null || echo "$zed_bin"))"
         return 0
     fi
     if [[ "$CHECK_ONLY" == "true" ]]; then

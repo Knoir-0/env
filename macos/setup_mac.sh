@@ -187,7 +187,8 @@ audit_brewfile_packages() {
                     ollama-app) [[ -d "/Applications/Ollama.app" ]] && is_installed=true ;;
                     antigravity) [[ -d "/Applications/Antigravity.app" ]] && is_installed=true ;;
                     t3-code) [[ -d "/Applications/T3 Code (Beta).app" || -d "/Applications/T3 Code.app" ]] && is_installed=true ;;
-                    firefox) [[ -d "/Applications/Firefox.app" ]] && is_installed=true ;;
+                    waterfox) [[ -d "/Applications/Waterfox.app" ]] && is_installed=true ;;
+                    ungoogled-chromium) [[ -d "/Applications/Chromium.app" ]] && is_installed=true ;;
                     freecad) [[ -d "/Applications/FreeCAD.app" ]] && is_installed=true ;;
                     solidcraft) [[ -d "/Applications/SolidCraft.app" ]] && is_installed=true ;;
                     autodesk-fusion) [[ -d "/Applications/Autodesk Fusion.app" || -d "$HOME/Applications/Autodesk Fusion.app" ]] && is_installed=true ;;

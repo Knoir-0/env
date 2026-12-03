@@ -66,8 +66,10 @@ cask "antigravity"
 cask "t3-code"
 
 # --- Web Browsers ---
-# Mozilla Firefox web browser
-cask "firefox"
+# Privacy-focused open-source web browser
+cask "waterfox"
+# Google Chromium, sans integration with Google
+cask "ungoogled-chromium"
 
 # --- 3D Printing & CAD Design ---
 # Parametric 3D CAD modeler
