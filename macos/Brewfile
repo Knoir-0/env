@@ -50,8 +50,6 @@ cask "insomnia"
 cask "raspberry-pi-imager"
 
 # --- AI & Code Editors ---
-# AI-first code editor built on VS Code
-cask "cursor"
 # High-performance, multiplayer code editor
 cask "zed"
 # Extensible code editor from Microsoft

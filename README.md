@@ -63,7 +63,7 @@ chmod +x macos/setup_mac.sh
 
 The Linux environment is automated using [`linux/setup_linux.sh`](linux/setup_linux.sh), which reads [`linux/packages.conf`](linux/packages.conf) and [`shared/Brewfile`](shared/Brewfile):
 1. Installs distro bootstrap packages (`git`, `git-lfs`, `curl`, `flatpak`, FUSE, build tools).
-2. Installs GUI apps from Flathub and official AppImages (`Cursor`, `Antigravity`, `T3 Code`, `SolidCraft`).
+2. Installs GUI apps from Flathub and official AppImages (`Antigravity`, `T3 Code`, `SolidCraft`).
 3. Installs Homebrew on Linux (`/home/linuxbrew/.linuxbrew`) and runs `brew bundle` against [`shared/Brewfile`](shared/Brewfile).
 4. Installs Docker Engine, Ollama, and Zed using their official installers.
 5. Links [`shared/mise.toml`](shared/mise.toml) and installs default runtimes and tools (`node`, `java`, `python`, `rust`, `android-cli`).
@@ -118,7 +118,6 @@ chmod +x linux/setup_linux.sh
 | **Freelens** | `freelens` (Cask) | `app.freelens.Freelens` (Flathub) | Kubernetes IDE |
 | **Beekeeper Studio** | `beekeeper-studio` (Cask) | `io.beekeeperstudio.Studio` (Flathub) | Database Manager |
 | **Insomnia** | `insomnia` (Cask) | `rest.insomnia.Insomnia` (Flathub) | API Client |
-| **Cursor** | `cursor` (Cask) | Official AppImage (`~/Applications/Cursor.AppImage`) | AI & Code Editors |
 | **Zed** | `zed` (Cask) | Official installer (`zed.dev/install.sh`) | AI & Code Editors |
 | **Visual Studio Code** | `visual-studio-code` (Cask) | `com.visualstudio.code` (Flathub) | AI & Code Editors |
 | **GitHub Desktop** | `github` (Cask) | `io.github.shiftey.Desktop` (Flathub) | AI & Code Editors |

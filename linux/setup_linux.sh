@@ -6,7 +6,7 @@
 #   Automates the setup of a Linux development workstation by:
 #     1. Installing bootstrap packages (git, git-lfs, curl, flatpak, FUSE)
 #     2. Adding Flathub and installing GUI apps as user Flatpaks
-#     3. Installing Cursor, Antigravity, T3 Code, and SolidCraft as official AppImages
+#     3. Installing Antigravity, T3 Code, and SolidCraft as official AppImages
 #     4. Installing Homebrew on Linux and the cross-platform CLI tools
 #        defined in shared/Brewfile (same list the macOS script uses)
 #     5. Installing Docker Engine (official installer), Ollama, and Zed
@@ -48,14 +48,12 @@ LINUXBREW_PREFIX="/home/linuxbrew/.linuxbrew"
 HOST_ARCH="$(uname -m)"
 case "$HOST_ARCH" in
     x86_64)
-        CURSOR_PLATFORM="linux-x64"
         ANTIGRAVITY_UPDATE_ARCH="x64"
         ANTIGRAVITY_STORAGE_ARCH="x64"
         T3CODE_ARCH="x86_64"
         ;;
     aarch64|arm64)
         HOST_ARCH="aarch64"
-        CURSOR_PLATFORM="linux-arm64"
         ANTIGRAVITY_UPDATE_ARCH="arm64"
         ANTIGRAVITY_STORAGE_ARCH="arm"
         T3CODE_ARCH="arm64"
@@ -275,7 +273,6 @@ install_flatpaks() {
 appimage_path() {
     local id="$1"
     case "$id" in
-        cursor) echo "${APPLICATIONS_DIR}/Cursor.AppImage" ;;
         antigravity) echo "${APPLICATIONS_DIR}/Antigravity.AppImage" ;;
         t3-code) echo "${APPLICATIONS_DIR}/T3-Code.AppImage" ;;
         solidcraft) echo "${APPLICATIONS_DIR}/SolidCraft.AppImage" ;;
@@ -298,12 +295,6 @@ Type=Application
 Categories=Development;
 StartupNotify=true
 EOF
-}
-
-resolve_cursor_url() {
-    local json
-    json="$(curl -fsSL "https://www.cursor.com/api/download?platform=${CURSOR_PLATFORM}&releaseTrack=stable")"
-    json_string_field "$json" "downloadUrl"
 }
 
 resolve_antigravity_url() {
@@ -366,7 +357,6 @@ install_appimages() {
 
         log_info "Resolving official $ENTRY_NAME AppImage URL..."
         case "$ENTRY_ID" in
-            cursor) url="$(resolve_cursor_url)" ;;
             antigravity) url="$(resolve_antigravity_url)" ;;
             t3-code) url="$(resolve_t3_code_url)" ;;
             solidcraft) url="$(resolve_solidcraft_url)" ;;
@@ -676,7 +666,7 @@ show_post_install_notes() {
     - Verify with: docker version && docker compose version
 
   AppImages:
-    - Cursor, Antigravity, T3 Code, and SolidCraft live in ${APPLICATIONS_DIR}
+    - Antigravity, T3 Code, and SolidCraft live in ${APPLICATIONS_DIR}
     - Desktop entries are in ${DESKTOP_DIR}
     - FUSE (libfuse2 / fuse2) is required to run AppImages
 
