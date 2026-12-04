@@ -7,7 +7,7 @@
 #     1. Ensuring Apple Xcode Command Line Tools are installed
 #     2. Installing Homebrew (if missing) and configuring shell environment
 #     3. Directly executing 'brew bundle' against the companion Brewfile
-#     4. Configuring mise (Node.js, Java, Python, Android CLI versions from shared/mise.toml)
+#     4. Configuring mise (Node.js, Java, Python, Rust, Android CLI versions from shared/mise.toml)
 #     5. Providing post-installation guidance and macOS permission reminders
 #
 # Usage:
@@ -314,7 +314,7 @@ ensure_standalone_emulators() {
 }
 
 # ------------------------------------------------------------------------------
-# Configure mise (Node.js, Java, Python, Android CLI versions from shared/mise.toml)
+# Configure mise (Node.js, Java, Python, Rust, Android CLI versions from shared/mise.toml)
 # ------------------------------------------------------------------------------
 configure_mise() {
     setup_mise
@@ -339,7 +339,8 @@ show_post_install_notes() {
 
   CLI Tools Quickstart:
   - Runtimes (mise): open a new terminal, then run 'mise ls' to see active versions.
-    * Node.js: 'node -v' / 'npm -v'   Java: 'java --version'   Python: 'python --version'   Android CLI: 'android --version'
+    * Node.js: 'node -v' / 'npm -v'   Java: 'java --version'   Python: 'python --version'
+    * Rust: 'rustc --version' / 'cargo --version'   Android CLI: 'android --version'
     * Defaults live in shared/mise.toml; pin per project with 'mise use node@22'
     * Update "latest" runtimes with 'mise upgrade'
   - Docker: Launch Docker.app to initialize the container daemon.

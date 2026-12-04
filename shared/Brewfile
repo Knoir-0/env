@@ -13,7 +13,7 @@
 # ------------------------------------------------------------------------------
 # Language Runtimes & Build Tools
 # ------------------------------------------------------------------------------
-# Runtime and tool version manager for Node.js, Java, Python, and Android CLI (see shared/mise.toml)
+# Runtime and tool version manager for Node.js, Java, Python, Rust, and Android CLI (see shared/mise.toml)
 brew "mise"
 # Cross-platform build system generator (for C/C++ projects like biotech)
 brew "cmake"

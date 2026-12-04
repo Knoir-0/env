@@ -275,7 +275,7 @@ add_mise_activation() {
 # Link shared/mise.toml as the global mise config, then install (or audit)
 # the runtimes it lists. Call add_mise_activation separately per rc file.
 setup_mise() {
-    log_step "Configuring mise (Node.js, Java, Python, Android CLI)..."
+    log_step "Configuring mise (Node.js, Java, Python, Rust, Android CLI)..."
 
     if [[ -L "$MISE_CONFIG_PATH" && "$(readlink "$MISE_CONFIG_PATH")" == "$SHARED_MISE_CONFIG" ]]; then
         log_success "Global config linked: $MISE_CONFIG_PATH -> shared/mise.toml"
@@ -300,7 +300,7 @@ setup_mise() {
             log_error "mise not found on PATH; it should have been installed by shared/Brewfile."
             exit 1
         elif [[ "$DRY_RUN" == "true" ]]; then
-            log_warn "[Dry Run] Would run 'mise install' for tools in shared/mise.toml (node, java, python, android-cli)"
+            log_warn "[Dry Run] Would run 'mise install' for tools in shared/mise.toml (node, java, python, rust, android-cli)"
         else
             log_warn "mise: NOT INSTALLED (will be installed via shared/Brewfile)"
         fi

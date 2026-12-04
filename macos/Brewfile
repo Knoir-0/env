@@ -18,7 +18,7 @@
 
 # ------------------------------------------------------------------------------
 # CLI Formulae & Development Tools (macOS-only; Linux uses distro packages)
-# Node.js, Java, Python, and Android CLI are managed by mise (see ../shared/mise.toml)
+# Node.js, Java, Python, Rust, and Android CLI are managed by mise (see ../shared/mise.toml)
 # ------------------------------------------------------------------------------
 # Distributed version control system
 brew "git"

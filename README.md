@@ -7,7 +7,7 @@ Automated scripts and declarative manifests to set up a development workstation 
 ## Repository Layout
 
 - **[`shared/Brewfile`](shared/Brewfile)** — Cross-platform CLI formulae installed via Homebrew on **both** macOS and Linux (`mise`, `cmake`, `kubectl`, `minikube`, `helm`, `k9s`, `ripgrep`, `fd`, `bat`).
-- **[`shared/mise.toml`](shared/mise.toml)** — Global [`mise`](https://mise.jdx.dev) configuration symlinked to `~/.config/mise/config.toml` on both platforms. Manages language runtimes and CLI tools (`node = "latest"`, `java = "latest"` via Eclipse Temurin, `python = "latest"`, `android-cli = "latest"`), per-project environment variables, and tasks.
+- **[`shared/mise.toml`](shared/mise.toml)** — Global [`mise`](https://mise.jdx.dev) configuration symlinked to `~/.config/mise/config.toml` on both platforms. Manages language runtimes and CLI tools (`node = "latest"`, `java = "latest"` via Eclipse Temurin, `python = "latest"`, `rust = "latest"` via `rustup`, `android-cli = "latest"`), per-project environment variables, and tasks.
 - **[`shared/lib.sh`](shared/lib.sh)** — Shared shell helpers for flag parsing (`--check`, `--dry-run`, `--help`), logging, Homebrew bundle/audit, and `mise` setup.
 - **[`macos/setup_mac.sh`](macos/setup_mac.sh)** & **[`macos/Brewfile`](macos/Brewfile)** — macOS setup script and macOS-specific formulae/casks.
 - **[`linux/setup_linux.sh`](linux/setup_linux.sh)** & **[`linux/packages.conf`](linux/packages.conf)** — Linux setup script and manifest for distro bootstrap packages, Flathub GUI apps, AppImages, Docker Engine, Ollama, and Zed.
@@ -66,7 +66,7 @@ The Linux environment is automated using [`linux/setup_linux.sh`](linux/setup_li
 2. Installs GUI apps from Flathub and official AppImages (`Cursor`, `Antigravity`, `T3 Code`, `SolidCraft`).
 3. Installs Homebrew on Linux (`/home/linuxbrew/.linuxbrew`) and runs `brew bundle` against [`shared/Brewfile`](shared/Brewfile).
 4. Installs Docker Engine, Ollama, and Zed using their official installers.
-5. Links [`shared/mise.toml`](shared/mise.toml) and installs default runtimes and tools (`node`, `java`, `python`, `android-cli`).
+5. Links [`shared/mise.toml`](shared/mise.toml) and installs default runtimes and tools (`node`, `java`, `python`, `rust`, `android-cli`).
 
 Supported families: Debian/Ubuntu, Fedora/RHEL, and Arch. Architectures: `x86_64` and `aarch64`.
 
@@ -100,6 +100,7 @@ chmod +x linux/setup_linux.sh
 - **Node.js** (`node = "latest"`, includes `npm` and `npx`)
 - **Java OpenJDK** (`java = "latest"`, Eclipse Temurin; automatically manages `JAVA_HOME`)
 - **Python 3** (`python = "latest"`, includes `pip`)
+- **Rust & Cargo** (`rust = "latest"`, managed via `rustup`; includes `rustc`, `cargo`, `rustfmt`, and `clippy`)
 - **Android CLI** (`android-cli = "latest"`, official `android` CLI for creating projects, building/running apps, and managing SDKs & emulators)
 
 ### Shared CLI Tools (`shared/Brewfile` via Homebrew)

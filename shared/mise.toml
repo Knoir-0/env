@@ -5,7 +5,7 @@
 # file in the repo changes the defaults on every machine.
 #
 # These are the fallback versions used outside any project. A project can pin
-# its own versions with a mise.toml (or .nvmrc / .python-version / etc.).
+# its own versions with a mise.toml (or .nvmrc / .python-version / rust-toolchain.toml / etc.).
 #
 # Version strings:
 #   "latest"  newest stable release (Node: the "Current" line)
@@ -25,5 +25,7 @@ node = "latest"
 java = "latest"
 # Python 3 (precompiled builds; includes pip)
 python = "latest"
+# Rust toolchain via rustup (includes rustc, cargo, rustfmt, and clippy)
+rust = "latest"
 # Official Android CLI (creates projects, builds/runs apps, manages SDKs & emulators)
 android-cli = "latest"

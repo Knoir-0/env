@@ -10,7 +10,7 @@
 #     4. Installing Homebrew on Linux and the cross-platform CLI tools
 #        defined in shared/Brewfile (same list the macOS script uses)
 #     5. Installing Docker Engine (official installer), Ollama, and Zed
-#     6. Configuring mise (Node.js, Java, Python, Android CLI from shared/mise.toml)
+#     6. Configuring mise (Node.js, Java, Python, Rust, Android CLI from shared/mise.toml)
 #        and ~/.local/bin on PATH
 #
 # Usage:
@@ -639,7 +639,7 @@ install_zed() {
 }
 
 # ------------------------------------------------------------------------------
-# mise (Node.js, Java, Python, Android CLI versions from shared/mise.toml)
+# mise (Node.js, Java, Python, Rust, Android CLI versions from shared/mise.toml)
 # ------------------------------------------------------------------------------
 configure_mise() {
     setup_mise
@@ -691,7 +691,8 @@ show_post_install_notes() {
 
   CLI Tools:
     - Runtimes (mise): run 'mise ls' to see active versions
-      * Node.js: node -v   Java: java --version   Python: python --version   Android CLI: android --version
+      * Node.js: node -v   Java: java --version   Python: python --version
+      * Rust: rustc --version / cargo --version   Android CLI: android --version
       * The distro python3 stays in place for the OS
       * Defaults live in shared/mise.toml; pin per project with: mise use node@22
       * Update "latest" runtimes with: mise upgrade
