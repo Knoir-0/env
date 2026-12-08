@@ -63,7 +63,7 @@ chmod +x macos/setup_mac.sh
 
 The Linux environment is automated using [`linux/setup_linux.sh`](linux/setup_linux.sh), which reads [`linux/packages.conf`](linux/packages.conf) and [`shared/Brewfile`](shared/Brewfile):
 1. Installs distro bootstrap packages (`git`, `git-lfs`, `curl`, `flatpak`, FUSE, build tools).
-2. Installs GUI apps from Flathub and official AppImages (`Antigravity`, `T3 Code`, `SolidCraft`).
+2. Installs GUI apps from Flathub and official AppImages (`Antigravity`, `SolidCraft`).
 3. Installs Homebrew on Linux (`/home/linuxbrew/.linuxbrew`) and runs `brew bundle` against [`shared/Brewfile`](shared/Brewfile).
 4. Installs Docker Engine, Ollama, and Zed using their official installers.
 5. Links [`shared/mise.toml`](shared/mise.toml) and installs default runtimes and tools (`node`, `java`, `python`, `rust`, `android-cli`).
@@ -123,7 +123,6 @@ chmod +x linux/setup_linux.sh
 | **GitHub Desktop** | `github` (Cask) | `io.github.shiftey.Desktop` (Flathub) | AI & Code Editors |
 | **Ollama** | `ollama-app` (Cask) | Official installer (`ollama.com/install.sh`) | Local LLM Runner |
 | **Antigravity** | `antigravity` (Cask) | Official AppImage (`~/Applications/Antigravity.AppImage`) | Agent Orchestration |
-| **T3 Code** | `t3-code` (Cask) | Official AppImage (`~/Applications/T3-Code.AppImage`) | Agent Orchestration |
 | **Raspberry Pi Imager** | `raspberry-pi-imager` (Cask) | `org.raspberrypi.rpi-imager` (Flathub) | Embedded & Hardware |
 | **Waterfox** | `waterfox` (Cask) | `net.waterfox.waterfox` (Flathub) | Web Browser |
 | **Ungoogled Chromium** | `ungoogled-chromium` (Cask) | `io.github.ungoogled_software.ungoogled_chromium` (Flathub) | Web Browser |

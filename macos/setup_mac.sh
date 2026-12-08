@@ -184,7 +184,6 @@ audit_brewfile_packages() {
                     github) [[ -d "/Applications/GitHub Desktop.app" ]] && is_installed=true ;;
                     ollama-app) [[ -d "/Applications/Ollama.app" ]] && is_installed=true ;;
                     antigravity) [[ -d "/Applications/Antigravity.app" ]] && is_installed=true ;;
-                    t3-code) [[ -d "/Applications/T3 Code (Beta).app" || -d "/Applications/T3 Code.app" ]] && is_installed=true ;;
                     waterfox) [[ -d "/Applications/Waterfox.app" ]] && is_installed=true ;;
                     ungoogled-chromium) [[ -d "/Applications/Chromium.app" ]] && is_installed=true ;;
                     freecad) [[ -d "/Applications/FreeCAD.app" ]] && is_installed=true ;;

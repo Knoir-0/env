@@ -58,8 +58,6 @@ cask "github"
 cask "ollama-app"
 # Google Antigravity agent orchestration platform
 cask "antigravity"
-# Minimal GUI for AI code agents
-cask "t3-code"
 
 # --- Web Browsers ---
 # Privacy-focused open-source web browser

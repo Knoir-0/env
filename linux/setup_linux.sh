@@ -6,7 +6,7 @@
 #   Automates the setup of a Linux development workstation by:
 #     1. Installing bootstrap packages (git, git-lfs, curl, flatpak, FUSE)
 #     2. Adding Flathub and installing GUI apps as user Flatpaks
-#     3. Installing Antigravity, T3 Code, and SolidCraft as official AppImages
+#     3. Installing Antigravity and SolidCraft as official AppImages
 #     4. Installing Homebrew on Linux and the cross-platform CLI tools
 #        defined in shared/Brewfile (same list the macOS script uses)
 #     5. Installing Docker Engine (official installer), Ollama, and Zed
@@ -51,13 +51,11 @@ case "$HOST_ARCH" in
     x86_64)
         ANTIGRAVITY_UPDATE_ARCH="x64"
         ANTIGRAVITY_STORAGE_ARCH="x64"
-        T3CODE_ARCH="x86_64"
         ;;
     aarch64|arm64)
         HOST_ARCH="aarch64"
         ANTIGRAVITY_UPDATE_ARCH="arm64"
         ANTIGRAVITY_STORAGE_ARCH="arm"
-        T3CODE_ARCH="arm64"
         ;;
     *)
         echo "Unsupported architecture: $HOST_ARCH (need x86_64 or aarch64)"
@@ -279,7 +277,6 @@ appimage_path() {
     local id="$1"
     case "$id" in
         antigravity) echo "${APPLICATIONS_DIR}/Antigravity.AppImage" ;;
-        t3-code) echo "${APPLICATIONS_DIR}/T3-Code.AppImage" ;;
         solidcraft) echo "${APPLICATIONS_DIR}/SolidCraft.AppImage" ;;
         *) echo "${APPLICATIONS_DIR}/${id}.AppImage" ;;
     esac
@@ -326,17 +323,6 @@ resolve_antigravity_url() {
     printf '%s' "$appimage"
 }
 
-resolve_t3_code_url() {
-    local effective tag ver
-    effective="$(curl -fsIL -o /dev/null -w '%{url_effective}' "https://github.com/pingdotgg/t3code/releases/latest")"
-    tag="${effective##*/}"
-    ver="${tag#v}"
-    if [[ -z "$ver" || "$tag" == "latest" ]]; then
-        return 1
-    fi
-    printf 'https://github.com/pingdotgg/t3code/releases/download/%s/T3-Code-%s-%s.AppImage' "$tag" "$ver" "$T3CODE_ARCH"
-}
-
 resolve_solidcraft_url() {
     printf 'https://github.com/tangency-labs/solidcraft/releases/latest/download/solidcraft-linux-%s.AppImage' "$HOST_ARCH"
 }
@@ -363,7 +349,6 @@ install_appimages() {
         log_info "Resolving official $ENTRY_NAME AppImage URL..."
         case "$ENTRY_ID" in
             antigravity) url="$(resolve_antigravity_url)" ;;
-            t3-code) url="$(resolve_t3_code_url)" ;;
             solidcraft) url="$(resolve_solidcraft_url)" ;;
             *)
                 log_error "Unknown AppImage id: $ENTRY_ID"
@@ -753,7 +738,7 @@ show_post_install_notes() {
     - Verify with: docker version && docker compose version
 
   AppImages:
-    - Antigravity, T3 Code, and SolidCraft live in ${APPLICATIONS_DIR}
+    - Antigravity and SolidCraft live in ${APPLICATIONS_DIR}
     - Desktop entries are in ${DESKTOP_DIR}
     - FUSE (libfuse2 / fuse2) is required to run AppImages
 
