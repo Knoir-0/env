@@ -120,7 +120,6 @@ chmod +x linux/setup_linux.sh
 | **Beekeeper Studio** | `beekeeper-studio` (Cask) | `io.beekeeperstudio.Studio` (Flathub) | Database Manager |
 | **Insomnia** | `insomnia` (Cask) | `rest.insomnia.Insomnia` (Flathub) | API Client |
 | **Zed** | `zed` (Cask) | Official installer (`zed.dev/install.sh`) | AI & Code Editors |
-| **Visual Studio Code** | `visual-studio-code` (Cask) | `com.visualstudio.code` (Flathub) | AI & Code Editors |
 | **GitHub Desktop** | `github` (Cask) | `io.github.shiftey.Desktop` (Flathub) | AI & Code Editors |
 | **Ollama** | `ollama-app` (Cask) | Official installer (`ollama.com/install.sh`) | Local LLM Runner |
 | **Antigravity** | `antigravity` (Cask) | Official AppImage (`~/Applications/Antigravity.AppImage`) | Agent Orchestration |

@@ -52,8 +52,6 @@ cask "raspberry-pi-imager"
 # --- AI & Code Editors ---
 # High-performance, multiplayer code editor
 cask "zed"
-# Extensible code editor from Microsoft
-cask "visual-studio-code"
 # Official GitHub Desktop client
 cask "github"
 # Local large language model runner & CLI
