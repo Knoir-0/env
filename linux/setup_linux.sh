@@ -12,6 +12,7 @@
 #     5. Installing Docker Engine (official installer), Ollama, and Zed
 #     6. Configuring mise (Node.js, Java, Python, Rust, Android CLI from shared/mise.toml)
 #        and ~/.local/bin on PATH
+#     7. Installing Pop!_OS-only extras (cosmic-ext-showdesktop) when on Pop!_OS
 #
 # Usage:
 #   ./linux/setup_linux.sh             # Full installation
@@ -102,6 +103,10 @@ detect_pkg_family() {
         log_info "Supported families: Debian/Ubuntu, Fedora/RHEL, Arch."
         exit 1
     fi
+}
+
+is_pop_os() {
+    [[ "$OS_ID" == "pop" ]]
 }
 
 verify_environment() {
@@ -642,6 +647,88 @@ configure_mise() {
 }
 
 # ------------------------------------------------------------------------------
+# Pop!_OS-only extras (COSMIC applets)
+# ------------------------------------------------------------------------------
+install_cosmic_showdesktop() {
+    if ! is_pop_os; then
+        return 0
+    fi
+
+    log_step "Installing Pop!_OS extras (cosmic-ext-showdesktop)..."
+
+    local bin_dest="${LOCAL_BIN}/cosmic-ext-showdesktop"
+    local desktop_dest="${DESKTOP_DIR}/com.example.CosmicShowDesktop.desktop"
+    local repo_url="https://github.com/SamkitJain660/cosmic-ext-showdesktop.git"
+
+    if { [[ -x "$bin_dest" ]] || command_on_path cosmic-ext-showdesktop; } && [[ -f "$desktop_dest" ]]; then
+        log_success "cosmic-ext-showdesktop - already installed (${bin_dest})"
+        return 0
+    fi
+
+    if [[ "$CHECK_ONLY" == "true" ]]; then
+        log_warn "cosmic-ext-showdesktop - COSMIC Show Desktop panel applet (Not installed)"
+        return 0
+    fi
+
+    if [[ "$DRY_RUN" == "true" ]]; then
+        log_warn "[Dry Run] Would build and install cosmic-ext-showdesktop from ${repo_url}"
+        return 0
+    fi
+
+    # Ensure libcosmic build dependencies are present on Pop!_OS
+    local build_deps=(pkg-config libxkbcommon-dev libwayland-dev libexpat1-dev libfontconfig-dev libfreetype-dev)
+    local missing_deps=()
+    local dep
+    for dep in "${build_deps[@]}"; do
+        if ! dpkg -s "$dep" &>/dev/null; then
+            missing_deps+=("$dep")
+        fi
+    done
+    if [[ ${#missing_deps[@]} -gt 0 ]]; then
+        log_info "Installing libcosmic build dependencies: ${missing_deps[*]}"
+        sudo DEBIAN_FRONTEND=noninteractive apt-get update -y
+        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "${missing_deps[@]}"
+    fi
+
+    local cargo_cmd=()
+    if command_on_path cargo; then
+        cargo_cmd=(cargo)
+    elif command_on_path mise; then
+        cargo_cmd=(mise exec -- cargo)
+    elif [[ -x "$HOME/.cargo/bin/cargo" ]]; then
+        cargo_cmd=("$HOME/.cargo/bin/cargo")
+    else
+        log_error "cargo not found on PATH or via mise; cannot build cosmic-ext-showdesktop."
+        return 1
+    fi
+
+    local tmp_dir
+    tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/cosmic-ext-showdesktop.XXXXXX")"
+
+    log_info "Cloning cosmic-ext-showdesktop..."
+    if ! git clone --depth 1 "$repo_url" "$tmp_dir"; then
+        rm -rf "$tmp_dir"
+        log_error "Failed to clone cosmic-ext-showdesktop."
+        return 1
+    fi
+
+    log_info "Building cosmic-ext-showdesktop (release)..."
+    if ! (cd "$tmp_dir" && "${cargo_cmd[@]}" build --release); then
+        rm -rf "$tmp_dir"
+        log_error "Failed to build cosmic-ext-showdesktop."
+        return 1
+    fi
+
+    install -Dm755 "${tmp_dir}/target/release/cosmic-ext-showdesktop" "$bin_dest"
+    install -Dm644 "${tmp_dir}/data/com.example.CosmicShowDesktop.desktop" "$desktop_dest"
+    # Symlink into /usr/local/bin so COSMIC's session PATH finds it immediately
+    sudo ln -sf "$bin_dest" /usr/local/bin/cosmic-ext-showdesktop
+    rm -rf "$tmp_dir"
+
+    log_success "cosmic-ext-showdesktop installed at ${bin_dest}"
+}
+
+# ------------------------------------------------------------------------------
 # Skipped macOS-only packages
 # ------------------------------------------------------------------------------
 show_skipped() {
@@ -701,6 +788,15 @@ show_post_install_notes() {
 
   Skipped (macOS-only): Autodesk Fusion, Maccy, Scroll Reverser, Caffeine
 EOF
+
+    if is_pop_os; then
+        cat << EOF
+
+  Pop!_OS / COSMIC:
+    - cosmic-ext-showdesktop is installed; enable it via:
+      Settings > Desktop > Panel/Dock > Configure applets > Add "Show Desktop"
+EOF
+    fi
 }
 
 # ------------------------------------------------------------------------------
@@ -720,6 +816,7 @@ main() {
     install_ollama
     install_zed
     configure_mise
+    install_cosmic_showdesktop
     show_skipped
 
     if [[ "$CHECK_ONLY" == "true" ]]; then

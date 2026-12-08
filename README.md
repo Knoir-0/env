@@ -67,6 +67,7 @@ The Linux environment is automated using [`linux/setup_linux.sh`](linux/setup_li
 3. Installs Homebrew on Linux (`/home/linuxbrew/.linuxbrew`) and runs `brew bundle` against [`shared/Brewfile`](shared/Brewfile).
 4. Installs Docker Engine, Ollama, and Zed using their official installers.
 5. Links [`shared/mise.toml`](shared/mise.toml) and installs default runtimes and tools (`node`, `java`, `python`, `rust`, `android-cli`).
+6. On Pop!_OS (`ID=pop`), builds and installs [`cosmic-ext-showdesktop`](https://github.com/SamkitJain660/cosmic-ext-showdesktop) for the COSMIC panel/dock.
 
 Supported families: Debian/Ubuntu, Fedora/RHEL, and Arch. Architectures: `x86_64` and `aarch64`.
 
@@ -140,6 +141,7 @@ chmod +x linux/setup_linux.sh
 | **PCSX2** | `pcsx2` (Cask) | `net.pcsx2.PCSX2` (Flathub) | Gaming & Emulation |
 | **PPSSPP** | `ppsspp-emulator` (Cask) | `org.ppsspp.PPSSPP` (Flathub) | Gaming & Emulation |
 | **Vita3K** | Official Release (`Vita3K.app`) | `org.vita3k.Vita3K` (Flathub) | Gaming & Emulation |
+| **COSMIC Show Desktop** | N/A (Pop!_OS only) | `cosmic-ext-showdesktop` (built from source on Pop!_OS) | Desktop Utilities |
 | **Maccy, Scroll Reverser, Caffeine** | Casks | Skipped (macOS-only) | macOS Utilities |
 
 ---
