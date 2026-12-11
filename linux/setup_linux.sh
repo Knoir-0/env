@@ -9,7 +9,7 @@
 #     3. Installing Antigravity and SolidCraft as official AppImages
 #     4. Installing Homebrew on Linux and the cross-platform CLI tools
 #        defined in shared/Brewfile (same list the macOS script uses)
-#     5. Installing Docker Engine (official installer), Ollama, and Zed
+#     5. Installing Docker Engine, Docker Desktop, Ollama, and Zed
 #     6. Configuring mise (Node.js, Java, Python, Rust, Android CLI from shared/mise.toml)
 #        and ~/.local/bin on PATH
 #     7. Installing Pop!_OS-only extras (cosmic-ext-showdesktop) when on Pop!_OS
@@ -461,7 +461,7 @@ install_shared_brewfile() {
 }
 
 # ------------------------------------------------------------------------------
-# Docker Engine & Ollama
+# Docker Engine, Docker Desktop & Ollama
 # ------------------------------------------------------------------------------
 # Resolve the upstream Docker apt repository ("ubuntu|<codename>" or "debian|<codename>")
 # using UBUNTU_CODENAME / DEBIAN_CODENAME first so derivatives like Pop!_OS,
@@ -483,7 +483,7 @@ resolve_docker_apt_target() {
     )
 }
 
-install_docker_debian() {
+ensure_docker_apt_repo() {
     local target docker_distro docker_codename arch
     if ! target="$(resolve_docker_apt_target)"; then
         log_error "Could not determine Ubuntu/Debian release codename from /etc/os-release for Docker."
@@ -505,6 +505,10 @@ install_docker_debian() {
         | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
 
     sudo DEBIAN_FRONTEND=noninteractive apt-get update -y
+}
+
+install_docker_debian() {
+    ensure_docker_apt_repo
     sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
         docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 }
@@ -573,6 +577,98 @@ install_docker_engine() {
             log_warn "Docker Compose plugin (Not installed)"
         fi
     fi
+}
+
+docker_desktop_installed() {
+    if [[ -x /opt/docker-desktop/bin/docker-desktop ]]; then
+        return 0
+    fi
+    case "$PKG_FAMILY" in
+        debian) dpkg -s docker-desktop &>/dev/null ;;
+        fedora) rpm -q docker-desktop &>/dev/null ;;
+        arch) pacman -Qi docker-desktop &>/dev/null ;;
+        *) return 1 ;;
+    esac
+}
+
+resolve_docker_desktop_url() {
+    case "${PKG_FAMILY}:${HOST_ARCH}" in
+        debian:x86_64)
+            printf 'https://desktop.docker.com/linux/main/amd64/docker-desktop-amd64.deb'
+            ;;
+        debian:aarch64)
+            printf 'https://desktop.docker.com/linux/main/arm64/docker-desktop-arm64.deb'
+            ;;
+        fedora:x86_64)
+            printf 'https://desktop.docker.com/linux/main/amd64/docker-desktop-x86_64.rpm'
+            ;;
+        arch:x86_64)
+            printf 'https://desktop.docker.com/linux/main/amd64/docker-desktop-x86_64.pkg.tar.zst'
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+install_docker_desktop() {
+    log_step "Installing Docker Desktop..."
+
+    if docker_desktop_installed; then
+        log_success "Docker Desktop - already installed"
+        return 0
+    fi
+
+    local url
+    if ! url="$(resolve_docker_desktop_url)"; then
+        log_warn "Docker Desktop has no official package for ${PKG_FAMILY} (${HOST_ARCH}); skipping."
+        return 0
+    fi
+
+    if [[ "$CHECK_ONLY" == "true" ]]; then
+        log_warn "Docker Desktop - Not installed"
+        return 0
+    fi
+    if [[ "$DRY_RUN" == "true" ]]; then
+        log_warn "[Dry Run] Would download and install Docker Desktop from ${url}"
+        return 0
+    fi
+
+    local ext tmp_pkg
+    case "$PKG_FAMILY" in
+        debian)
+            ext=".deb"
+            if [[ ! -f /etc/apt/sources.list.d/docker.list && ! -f /etc/apt/sources.list.d/docker.sources ]]; then
+                ensure_docker_apt_repo
+            fi
+            ;;
+        fedora) ext=".rpm" ;;
+        arch) ext=".pkg.tar.zst" ;;
+    esac
+
+    tmp_pkg="$(mktemp "${TMPDIR:-/tmp}/docker-desktop.XXXXXX${ext}")"
+    log_info "Downloading Docker Desktop (${url})..."
+    if ! download_file "$url" "$tmp_pkg"; then
+        rm -f "$tmp_pkg"
+        log_error "Failed to download Docker Desktop."
+        return 1
+    fi
+
+    log_info "Installing Docker Desktop package..."
+    case "$PKG_FAMILY" in
+        debian)
+            sudo DEBIAN_FRONTEND=noninteractive apt-get update -y
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "$tmp_pkg"
+            ;;
+        fedora)
+            "${PKG_INSTALL[@]}" "$tmp_pkg"
+            ;;
+        arch)
+            sudo pacman -U --noconfirm "$tmp_pkg"
+            ;;
+    esac
+    rm -f "$tmp_pkg"
+    log_success "Docker Desktop installed."
 }
 
 install_ollama() {
@@ -733,7 +829,9 @@ show_post_install_notes() {
 
     cat << EOF
   Docker:
-    - Docker Engine is installed instead of Docker Desktop.
+    - Both Docker Engine and Docker Desktop are installed (requires KVM virtualization for Desktop).
+    - Launch Docker Desktop from your app menu or run: systemctl --user start docker-desktop
+    - Switch between Docker Engine and Desktop with: docker context ls && docker context use <name>
     - Log out and back in so the docker group membership takes effect.
     - Verify with: docker version && docker compose version
 
@@ -798,6 +896,7 @@ main() {
     ensure_homebrew
     install_shared_brewfile
     install_docker_engine
+    install_docker_desktop
     install_ollama
     install_zed
     configure_mise

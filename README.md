@@ -10,7 +10,7 @@ Automated scripts and declarative manifests to set up a development workstation 
 - **[`shared/mise.toml`](shared/mise.toml)** — Global [`mise`](https://mise.jdx.dev) configuration symlinked to `~/.config/mise/config.toml` on both platforms. Manages language runtimes and CLI tools (`node = "latest"`, `java = "latest"` via Eclipse Temurin, `python = "latest"`, `rust = "latest"` via `rustup`, `android-cli = "latest"`), per-project environment variables, and tasks.
 - **[`shared/lib.sh`](shared/lib.sh)** — Shared shell helpers for flag parsing (`--check`, `--dry-run`, `--help`), logging, Homebrew bundle/audit, and `mise` setup.
 - **[`macos/setup_mac.sh`](macos/setup_mac.sh)** & **[`macos/Brewfile`](macos/Brewfile)** — macOS setup script and macOS-specific formulae/casks.
-- **[`linux/setup_linux.sh`](linux/setup_linux.sh)** & **[`linux/packages.conf`](linux/packages.conf)** — Linux setup script and manifest for distro bootstrap packages, Flathub GUI apps, AppImages, Docker Engine, Ollama, and Zed.
+- **[`linux/setup_linux.sh`](linux/setup_linux.sh)** & **[`linux/packages.conf`](linux/packages.conf)** — Linux setup script and manifest for distro bootstrap packages, Flathub GUI apps, AppImages, Docker Engine, Docker Desktop, Ollama, and Zed.
 
 ---
 
@@ -24,7 +24,7 @@ When adding or maintaining packages across platforms, follow this preference ord
 - **Linux (`x86_64` & `aarch64`)**:
   1. **Flatpak** (Flathub user installation via `FLATPAK_PACKAGES` in [`linux/packages.conf`](linux/packages.conf))
   2. **AppImage** (official architecture-matched `.AppImage` into `~/Applications` via `APPIMAGE_PACKAGES` in [`linux/packages.conf`](linux/packages.conf))
-  3. **Official Installer** (upstream install script or repository in [`linux/setup_linux.sh`](linux/setup_linux.sh), e.g. Docker Engine, Ollama, Zed)
+  3. **Official Installer** (upstream install script or repository in [`linux/setup_linux.sh`](linux/setup_linux.sh), e.g. Docker Engine, Docker Desktop, Ollama, Zed)
 - **Cross-Platform CLI & Runtimes**:
   - **Language runtimes & SDK CLIs**: [`shared/mise.toml`](shared/mise.toml) via `mise`
   - **Shared CLI tools**: [`shared/Brewfile`](shared/Brewfile) via Homebrew (macOS & Linux)
@@ -65,7 +65,7 @@ The Linux environment is automated using [`linux/setup_linux.sh`](linux/setup_li
 1. Installs distro bootstrap packages (`git`, `git-lfs`, `curl`, `flatpak`, FUSE, build tools).
 2. Installs GUI apps from Flathub and official AppImages (`Antigravity`, `SolidCraft`).
 3. Installs Homebrew on Linux (`/home/linuxbrew/.linuxbrew`) and runs `brew bundle` against [`shared/Brewfile`](shared/Brewfile).
-4. Installs Docker Engine, Ollama, and Zed using their official installers.
+4. Installs Docker Engine, Docker Desktop, Ollama, and Zed using their official installers.
 5. Links [`shared/mise.toml`](shared/mise.toml) and installs default runtimes and tools (`node`, `java`, `python`, `rust`, `android-cli`).
 6. On Pop!_OS (`ID=pop`), builds and installs [`cosmic-ext-showdesktop`](https://github.com/SamkitJain660/cosmic-ext-showdesktop) for the COSMIC panel/dock.
 
@@ -115,7 +115,7 @@ chmod +x linux/setup_linux.sh
 
 | Application | macOS (`macos/Brewfile`) | Linux (`linux/packages.conf`) | Category |
 | :--- | :--- | :--- | :--- |
-| **Docker** | `docker-desktop` (Cask) + `docker` / `docker-compose` | Official Docker repo / installer (`docker-ce` + Compose plugin) | Containers & DevOps |
+| **Docker** | `docker-desktop` (Cask) + `docker` / `docker-compose` | Official Docker repo / packages (`docker-ce` + Compose plugin, `docker-desktop`) | Containers & DevOps |
 | **Freelens** | `freelens` (Cask) | `app.freelens.Freelens` (Flathub) | Kubernetes IDE |
 | **Beekeeper Studio** | `beekeeper-studio` (Cask) | `io.beekeeperstudio.Studio` (Flathub) | Database Manager |
 | **Insomnia** | `insomnia` (Cask) | `rest.insomnia.Insomnia` (Flathub) | API Client |
