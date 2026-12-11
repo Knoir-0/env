@@ -24,10 +24,6 @@
 brew "git"
 # Git extension for versioning large files
 brew "git-lfs"
-# Docker command-line interface
-brew "docker"
-# Docker Compose multi-container application tool
-brew "docker-compose"
 
 # ------------------------------------------------------------------------------
 # GUI Applications & System Utilities (Casks)

@@ -171,14 +171,13 @@ audit_brewfile_packages() {
             fi
 
             local is_installed=false
-            if echo "$installed_casks" | grep -Fxq "$cask"; then
-                is_installed=true
-            elif [[ "$cask" == "docker-desktop" ]] && echo "$installed_casks" | grep -Fxq "docker"; then
+            if [[ "$cask" == "docker-desktop" ]]; then
+                [[ -d "/Applications/Docker.app" ]] && is_installed=true
+            elif echo "$installed_casks" | grep -Fxq "$cask"; then
                 is_installed=true
             else
                 # Check /Applications directory for known app bundles
                 case "$cask" in
-                    docker-desktop) [[ -d "/Applications/Docker.app" ]] && is_installed=true ;;
                     raspberry-pi-imager) [[ -d "/Applications/Raspberry Pi Imager.app" ]] && is_installed=true ;;
                     zed) [[ -d "/Applications/Zed.app" ]] && is_installed=true ;;
                     github) [[ -d "/Applications/GitHub Desktop.app" ]] && is_installed=true ;;
@@ -219,6 +218,39 @@ audit_brewfile_packages() {
             current_comment=""
         fi
     done < "$BREWFILE"
+}
+
+# ------------------------------------------------------------------------------
+# Clean stale Docker Desktop symlinks before brew bundle
+# ------------------------------------------------------------------------------
+# If a previous Docker Desktop install left dangling symlinks in /usr/local
+# while /Applications/Docker.app is absent, Homebrew's docker-desktop cask
+# aborts with "It seems there is already a Binary at ..." and rolls back.
+clean_stale_docker_symlinks() {
+    [[ -d "/Applications/Docker.app" ]] && return 0
+
+    local stale=()
+    local link target
+    for link in \
+        /usr/local/bin/docker \
+        /usr/local/bin/docker-compose \
+        /usr/local/bin/docker-credential-desktop \
+        /usr/local/bin/docker-credential-osxkeychain \
+        /usr/local/bin/kubectl.docker \
+        /usr/local/bin/kubectl \
+        /usr/local/cli-plugins/docker-compose; do
+        if [[ -L "$link" ]]; then
+            target="$(readlink "$link" || true)"
+            if [[ "$target" == /Applications/Docker.app/* ]]; then
+                stale+=("$link")
+            fi
+        fi
+    done
+
+    if [[ ${#stale[@]} -gt 0 ]]; then
+        log_info "Removing stale Docker Desktop symlinks: ${stale[*]}"
+        sudo rm -f "${stale[@]}"
+    fi
 }
 
 # ------------------------------------------------------------------------------
@@ -377,6 +409,7 @@ main() {
         echo ""
         log_info "Dry-run simulation complete."
     else
+        clean_stale_docker_symlinks
         run_brew_bundle "$SHARED_BREWFILE" "$BREWFILE"
         ensure_standalone_emulators
         configure_mise

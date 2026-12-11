@@ -115,7 +115,7 @@ chmod +x linux/setup_linux.sh
 
 | Application | macOS (`macos/Brewfile`) | Linux (`linux/packages.conf`) | Category |
 | :--- | :--- | :--- | :--- |
-| **Docker** | `docker-desktop` (Cask) + `docker` / `docker-compose` | Official Docker repo / packages (`docker-ce` + Compose plugin, `docker-desktop`) | Containers & DevOps |
+| **Docker** | `docker-desktop` (Cask) | Official Docker repo / packages (`docker-ce` + Compose plugin, `docker-desktop`) | Containers & DevOps |
 | **Freelens** | `freelens` (Cask) | `app.freelens.Freelens` (Flathub) | Kubernetes IDE |
 | **Beekeeper Studio** | `beekeeper-studio` (Cask) | `io.beekeeperstudio.Studio` (Flathub) | Database Manager |
 | **Insomnia** | `insomnia` (Cask) | `rest.insomnia.Insomnia` (Flathub) | API Client |
